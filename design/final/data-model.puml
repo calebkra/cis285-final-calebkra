@@ -1,0 +1,143 @@
+@startuml data-model
+' Class diagram of the Prisma models in prisma/schema.prisma.
+' {PK} = primary key, {FK} = foreign key. Optional fields end in "?".
+
+title Data Model - prisma/schema.prisma
+
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+hide empty methods
+
+' ---------- Enums ----------
+enum SplitMode {
+  EVENLY
+  BY_SHARES
+  BY_PERCENTAGE
+  BY_AMOUNT
+}
+
+enum RecurrenceRule {
+  NONE
+  DAILY
+  WEEKLY
+  MONTHLY
+  YEARLY
+}
+
+enum ActivityType {
+  UPDATE_GROUP
+  CREATE_EXPENSE
+  UPDATE_EXPENSE
+  DELETE_EXPENSE
+  SCHEDULE_GROUP_DELETION
+  RESTORE_GROUP
+}
+
+' ---------- Models ----------
+class Group {
+  id : String {PK}
+  name : String
+  information : String?
+  currency : String = "$"
+  currencyCode : String?
+  createdAt : DateTime = now()
+  deleteAt : DateTime?
+}
+
+class Participant {
+  id : String {PK}
+  name : String
+  groupId : String {FK}
+}
+
+class Category {
+  id : Int {PK, autoincrement}
+  grouping : String
+  name : String
+}
+
+class Expense {
+  id : String {PK}
+  groupId : String {FK}
+  expenseDate : Date = CURRENT_DATE
+  title : String
+  categoryId : Int {FK} = 0
+  amount : Int
+  originalAmount : Int?
+  originalCurrency : String?
+  conversionRate : Decimal?
+  paidById : String {FK}
+  isReimbursement : Boolean = false
+  splitMode : SplitMode = EVENLY
+  createdAt : DateTime = now()
+  notes : String?
+  recurrenceRule : RecurrenceRule? = NONE
+  recurringExpenseLinkId : String?
+}
+
+class ExpensePaidFor {
+  expenseId : String {PK, FK}
+  participantId : String {PK, FK}
+  shares : Int = 1
+}
+
+class ExpenseDocument {
+  id : String {PK}
+  url : String
+  width : Int
+  height : Int
+  expenseId : String? {FK}
+}
+
+class RecurringExpenseLink {
+  id : String {PK}
+  groupId : String
+  currentFrameExpenseId : String {FK, unique}
+  nextExpenseCreatedAt : DateTime?
+  nextExpenseDate : DateTime
+  anchorDay : Int?
+}
+
+class Activity {
+  id : String {PK}
+  groupId : String {FK}
+  time : DateTime = now()
+  activityType : ActivityType
+  participantId : String?
+  expenseId : String?
+  data : String?
+}
+
+' ---------- Relationships ----------
+' Composition = onDelete: Cascade from the owning side.
+Group "1" *-- "0..*" Participant : participants
+Group "1" *-- "0..*" Expense : expenses
+Group "1" *-- "0..*" Activity : activities
+
+Participant "1" -- "0..*" Expense : paidBy\n(expensesPaidBy)
+Category "0..1" -- "0..*" Expense : category
+
+Expense "1" *-- "0..*" ExpensePaidFor : paidFor
+Participant "1" *-- "0..*" ExpensePaidFor : expensesPaidFor
+
+Expense "0..1" o-- "0..*" ExpenseDocument : documents
+Expense "1" *-- "0..1" RecurringExpenseLink : recurringExpenseLink\n(currentFrameExpense)
+
+' Enum usage
+Expense ..> SplitMode : splitMode
+Expense ..> RecurrenceRule : recurrenceRule
+Activity ..> ActivityType : activityType
+
+note bottom of Activity
+  participantId and expenseId are plain
+  columns (no Prisma relation), so the log
+  survives expense deletion.
+end note
+
+note bottom of RecurringExpenseLink
+  groupId is an indexed column, not a
+  relation. Links only to the current
+  expense in the series, not the next one.
+end note
+
+@enduml

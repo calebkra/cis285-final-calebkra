@@ -1,0 +1,77 @@
+@startuml sequence
+' Sequence diagram for the planned Expense Comments feature.
+' Flow: UI -> tRPC -> shared logic (src/lib/api.ts) -> Prisma -> PostgreSQL
+
+title Expense Comments - view and add a comment
+
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+autonumber
+
+actor "Participant" as user
+participant "ExpenseComments\n(expense-comments.tsx,\nin edit-expense-form.tsx)" as ui
+participant "tRPC client\n(src/trpc/client.tsx)" as client
+participant "/api/trpc/[trpc]\n(route.ts + appRouter)" as route
+participant "comments.list /\ncomments.create\n(routers/groups/expenses/comments)" as proc
+participant "src/lib/api.ts" as api
+participant "Prisma Client\n(src/lib/prisma.ts)" as prisma
+database "PostgreSQL" as db
+
+== View comments (page load) ==
+user -> ui : open /groups/{groupId}/expenses/{expenseId}/edit
+ui -> client : comments.list.useQuery({ groupId, expenseId })
+client -> route : GET /api/trpc/groups.expenses.comments.list
+route -> proc : route call
+proc -> proc : zod: groupId, expenseId non-empty
+proc -> api : listExpenseComments(groupId, expenseId)
+api -> prisma : expenseComment.findMany(\n where {expenseId, expense:{groupId}},\n orderBy createdAt asc, include author)
+prisma -> db : SELECT ... FROM "ExpenseComment"\nJOIN "Participant" ...
+db --> prisma : rows
+prisma --> api : comments + author names
+api --> proc : comments
+proc --> route : { comments }
+route --> client : JSON (superjson)
+client --> ui : data
+ui --> user : list: author name, time, text
+
+== Add a comment ==
+user -> ui : type text, pick "Comment as", click Post
+ui -> ui : client-side check: expenseCommentSchema\n(trimmed, 1-280 chars)
+ui -> client : comments.create.mutateAsync(\n{ groupId, expenseId, participantId, comment: { text } })
+client -> route : POST /api/trpc/groups.expenses.comments.create
+route -> proc : route call
+proc -> proc : zod: ids non-empty,\nexpenseCommentSchema
+
+alt invalid input
+  proc --> route : TRPCError BAD_REQUEST
+  route --> client : error response
+  client --> ui : show validation error
+else valid input
+  proc -> api : createExpenseComment(groupId, expenseId,\nparticipantId, text)
+  api -> prisma : expense.findFirst({ id: expenseId, groupId })\nparticipant.findFirst({ id: participantId, groupId })
+  prisma -> db : SELECT ...
+  db --> prisma : rows
+  alt expense or participant not in group
+    api --> proc : throw
+    proc --> route : TRPCError NOT_FOUND / BAD_REQUEST
+    route --> client : error response
+    client --> ui : show error, keep text
+  else ok
+    api -> prisma : expenseComment.create({ id: randomId(),\n expenseId, participantId, text })
+    prisma -> db : INSERT INTO "ExpenseComment" ...
+    db --> prisma : new row
+    prisma --> api : comment
+    api --> proc : comment
+    proc --> route : { commentId }
+    route --> client : JSON
+    client --> ui : success
+    ui -> client : utils...comments.list.invalidate({ groupId, expenseId })
+    client -> route : GET groups.expenses.comments.list
+    note right of route : same path as\n"View comments" above
+    route --> client : updated { comments }
+    client --> ui : data
+    ui --> user : new comment shown, textarea cleared
+  end
+end
+
+@enduml

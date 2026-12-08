@@ -1,0 +1,132 @@
+@startuml architecture
+' Component diagram of the existing Spliit-style expense sharing app.
+' Arrows point from caller to callee.
+
+title Architecture - Next.js + tRPC + Prisma + PostgreSQL
+
+skinparam componentStyle uml2
+skinparam shadowing false
+skinparam packageStyle rectangle
+left to right direction
+
+actor "User" as user
+
+node "Browser" as browser {
+  component "React client components\n('use client' pages, forms, lists)" as clientUI
+  component "tRPC React client\n(src/trpc/client.tsx,\nquery-client.ts / TanStack Query)" as trpcClient
+  component "Analytics + service worker\n(src/lib/analytics, hooks.ts)" as browserLib
+}
+
+node "Next.js server (App Router)" as server {
+
+  package "Pages & components\n(src/app, src/components)" as presentation {
+    component "Root layout & home\n(layout.tsx, page.tsx)" as rootPages
+    component "Groups pages\n(groups/, groups/create)" as groupsPages
+    component "Group pages\n(groups/[groupId]/: expenses,\nbalances, stats, activity,\ninformation, edit)" as groupPages
+    component "Shared components\n(src/components:\ngroup-form, category-selector,\nexpense-documents-input, ...)" as sharedComponents
+    component "UI primitives\n(src/components/ui)" as uiPrimitives
+    component "Server actions\n(expense-form-actions.tsx,\ncreate-from-receipt-button-actions.ts)" as serverActions
+    component "cached-functions.ts" as cachedFns
+  }
+
+  package "Route handlers (src/app/api, export)" as routes {
+    component "/api/trpc/[trpc]\n(fetchRequestHandler)" as trpcRoute
+    component "/api/s3-upload" as s3Route
+    component "/api/cron/purge-deleted-groups" as cronRoute
+    component "/api/health\n(liveness, readiness)" as healthRoute
+    component "expenses/export/{csv,json}" as exportRoute
+  }
+
+  package "tRPC API layer (src/trpc)" as trpcLayer {
+    component "init.ts\n(createTRPCRouter,\nbaseProcedure, superjson)" as trpcInit
+    component "appRouter\n(routers/_app.ts)" as appRouter
+    component "groups router\n(create, get, getDetails,\nlist, update, delete, restore)" as groupsRouter
+    component "groups.expenses\n(create, get, list,\nupdate, delete)" as expensesRouter
+    component "groups.balances\n(list, forUser)" as balancesRouter
+    component "groups.stats\n(overview, month-expenses,\ncategory-expenses)" as statsRouter
+    component "groups.activities\n(list)" as activitiesRouter
+    component "categories\n(list)" as categoriesRouter
+  }
+
+  package "Shared logic (src/lib)" as lib {
+    component "api.ts\n(data access: groups,\nexpenses, activities,\nrecurring expenses)" as apiTs
+    component "schemas.ts\n(zod: GroupFormValues,\nExpenseFormValues)" as schemasTs
+    component "Domain logic\n(balances.ts, totals.ts,\nshares.ts, recurrence.ts,\nmonthly-spending.ts)" as domainLib
+    component "Utilities\n(currency*.ts, utils.ts,\nlocale.ts, date-groups.ts,\nrandom.ts, env.ts)" as utilLib
+    component "group-deletion.ts\ncron.ts, health.ts" as opsLib
+    component "openai.ts\nfeatureFlags.ts" as aiLib
+    component "prisma.ts\n(PrismaClient singleton\n+ PrismaPg adapter)" as prismaTs
+  }
+
+  component "Prisma Client\n(src/generated/prisma,\nfrom prisma/schema.prisma)" as prismaClient
+}
+
+database "PostgreSQL" as postgres
+
+cloud "External services" as external {
+  component "S3-compatible\nobject storage" as s3
+  component "OpenAI API" as openai
+}
+
+' --- Browser ---
+user --> clientUI : uses
+clientUI --> trpcClient : useQuery /\nuseMutation
+clientUI --> browserLib
+clientUI ..> serverActions : invokes\n(server action RPC)
+clientUI ..> s3Route : upload receipts\n& documents
+trpcClient --> trpcRoute : HTTP (batched,\nsuperjson)
+
+' --- Pages render ---
+browser ..> rootPages : HTTP GET (SSR / RSC)
+rootPages --> groupsPages
+groupsPages --> groupPages
+groupPages --> sharedComponents
+groupsPages --> sharedComponents
+sharedComponents --> uiPrimitives
+groupPages --> uiPrimitives
+groupPages ..> clientUI : hydrates
+groupPages --> cachedFns : server components
+groupPages --> utilLib
+groupPages --> domainLib
+sharedComponents --> schemasTs : form validation
+
+' --- Server actions & route handlers ---
+cachedFns --> apiTs
+serverActions --> apiTs
+serverActions --> aiLib
+trpcRoute --> appRouter
+s3Route --> s3
+cronRoute --> opsLib
+healthRoute --> opsLib
+exportRoute --> prismaTs
+aiLib --> openai
+
+' --- tRPC layer ---
+appRouter --> groupsRouter
+appRouter --> categoriesRouter
+groupsRouter --> expensesRouter
+groupsRouter --> balancesRouter
+groupsRouter --> statsRouter
+groupsRouter --> activitiesRouter
+appRouter ..> trpcInit : built with
+
+groupsRouter --> apiTs
+groupsRouter --> schemasTs : input validation
+expensesRouter --> apiTs
+expensesRouter --> schemasTs : input validation
+balancesRouter --> apiTs
+balancesRouter --> domainLib
+statsRouter --> apiTs
+statsRouter --> domainLib
+activitiesRouter --> apiTs
+categoriesRouter --> apiTs
+
+' --- Shared logic to data ---
+apiTs --> schemasTs
+apiTs --> domainLib
+apiTs --> prismaTs
+opsLib --> prismaTs
+prismaTs --> prismaClient
+prismaClient --> postgres : SQL via\npg driver adapter
+
+@enduml
