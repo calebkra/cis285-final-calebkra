@@ -18,25 +18,25 @@ The result of this prompt is that it created the requested PlantUML diagrams in 
 # Documenting section 1-
 
 Do not modify any of the existing files. Your job is to start documenting using this template: docs/final/feature-plan.md, about 2–3 pages, using this outline:
-# Feature plan: <feature name>
+## Feature plan: <feature name>
 
-## 1. Existing system (Part A)
+### 1. Existing system (Part A)
 Architecture: design/final/architecture.puml, explained in one paragraph.
 Data model: design/final/data-model.puml, explained in one paragraph.
 Request trace: "add an expense" from the React form to the database,
 naming the actual files.
 
-## 2. Existing code I will change
+### 2. Existing code I will change
 The files involved (found with AI),
 and one sentence on what each does.
 
-## 3. Requirements
+### 3. Requirements
 - FR-01 … FR-04: 3–5 functional requirements, each with an acceptance
   criterion (Given / When / Then)
 - NFR-01: one nonfunctional requirement (e.g. existing features still work)
 - Out of scope: what you will not build
 
-## 4. Design
+### 4. Design
 - Database: new model or field, and the migration name
 - API: new or changed tRPC procedure(s) and their input validation
 - UI: which page changes (sketch or screenshot)
@@ -49,25 +49,27 @@ The result of running this prompt is that it created a template for the feature 
 
 # Creating rest of Feature Plan-
 
-Do not modify any existing files other than docs/final/feature-plan.md. Do not write any code yet. Your next task is to finish the rest of the feature plan located at docs/final/feature-plan.md. This plan uses the template # Feature plan: <feature name>
+Do not modify any existing files other than docs/final/feature-plan.md. Do not write any code yet. Your next task is to finish the rest of the feature plan located at docs/final/feature-plan.md. This plan uses the template:
 
-## 1. Existing system (Part A)
+## Feature plan: <feature name>
+
+### 1. Existing system (Part A)
 Architecture: design/final/architecture.puml, explained in one paragraph.
 Data model: design/final/data-model.puml, explained in one paragraph.
 Request trace: "add an expense" from the React form to the database,
 naming the actual files.
 
-## 2. Existing code I will change
+### 2. Existing code I will change
 The files involved (found with AI),
 and one sentence on what each does.
 
-## 3. Requirements
+### 3. Requirements
 - FR-01 … FR-04: 3–5 functional requirements, each with an acceptance
   criterion (Given / When / Then)
 - NFR-01: one nonfunctional requirement (e.g. existing features still work)
 - Out of scope: what you will not build
 
-## 4. Design
+### 4. Design
 - Database: new model or field, and the migration name
 - API: new or changed tRPC procedure(s) and their input validation
 - UI: which page changes (sketch or screenshot)
