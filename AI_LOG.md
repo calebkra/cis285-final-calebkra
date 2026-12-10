@@ -13,6 +13,8 @@ the enums (SplitMode, RecurrenceRule, ActivityType)
 the relationships with multiplicities, for example one Group has many Expense
 
 
+The result of this prompt is that it created the requested PlantUML diagrams in their required spots. The diagrams appear to be correct but will be further valided later on. 
+
 # Documenting section 1-
 
 Do not modify any of the existing files. Your job is to start documenting using this template: docs/final/feature-plan.md, about 2–3 pages, using this outline:
@@ -40,6 +42,9 @@ and one sentence on what each does.
 - UI: which page changes (sketch or screenshot)
 - Sequence diagram: design/final/sequence.puml (UI -> tRPC -> Prisma)
 Please fill out only section 1 of this template, for the UML diagrams read the files from the design/final folder and explain each in one paragraph. For the Request trace, you may read any files necessary and may also use the diagrams in the design/final folder.
+
+
+The result of running this prompt is that it created a template for the feature plan. Additionally it filled out section 1 by explaining the contents of each of the diagrams and completing a request trace for the add an expense request/feature. 
 
 
 # Creating rest of Feature Plan-
@@ -74,10 +79,14 @@ On the expense edit page, participants can add and view short comments, each wit
 First, go through the code base and document the files that would be involved with making this change. For each file involved write a sentence that describes the files function. Next, for this feature create 3-5 functional requirements and for each create an acceptance criteria that describes the given, when and then . Additionally, create one non-functional requirement. As well as describe what is outside of the scope for this new feature. Finally, design the new feature. Include the databases changes, showing the new models or fields required and name any migrations needed. Include the API which will document new or changed tRPC(s) and their input validations. Include UI by sketching or screenshotting pages that will be changed by the new feature. Finally, include a sequence diagram of the feature using PlantUML at design/final/sequence.puml  and include the flow (UI -> tRPC -> Prisma).
 
 
+The result of this prompt is that it finshed sections 2-4 of the feature plan document. It identified what files would need to be modified/added in order to impliment the feature. It created a set of testable Functional requirements and defined the scope of the new functionality (while describing what is not included). It provided the design of the new feature and created a sequence diagram describing the flow of the new feature. 
+
 
 # Finding and Fixing any issues with feature plan-
 
 Make no changes to any files. Read the feature plan and look for any inconsistancies or issues. Make suggestions if you find any issues but make no changes. 
+
+
 
 Below is a numbered list that is based on your numbered suggestions, for each number make the specified changes (use the suggestions you gave if i do not specifically address it). For any number I do not include, consider the suggestion rejected and do not make the change. If you are unsure, ask before changing. 
 #1 - Accept the behavior and update FR-05 and Out of Scope
@@ -91,9 +100,13 @@ Below is a numbered list that is based on your numbered suggestions, for each nu
 #9 - Make the update that takes the browser option but clarify the API portion will still check
 
 
+The result of the first prompt was a list of issues with the feature plan and a list of recommendations needed to correct the feature plan. The second prompt told the AI what recommendations I wanted to accept. The result of the second prompt was the feature plan being updated along with a small correction in the sequence diagram. 
+
 # Documenting the issues and corrections of the feature plan
 
 Can you put the review of the feature plan in a document in a review folder in the docs folder
+
+The result of this prompt was the issues found in the feature plan review and what recommendations were accepted were placed inside of a document in the docs/review folder. 
 
 # Implimenting the Expense Comment Feature
 
@@ -121,6 +134,9 @@ Finally, add a "Test results" table (requirement, test, pass/fail) to
 docs/final/feature-plan.md, and list the files I need to commit.
 
 
+The result of this prompt is that the feature was implimented accordingly to the feature plan. Additionally, all of the tests were ran and the results of all the testing was placed in section 5 of the feature plan.
+
+
 # Finding and Fixing Issue Where /groups/final-demo not working on address 127.0.0.1:3000
 
 How do i run the new changes
@@ -130,3 +146,6 @@ When I run the page, i do not see any groups
 when i loaded the url i dont see any data
 
 Yes, add allowedDevOrigins to next.config.mjs
+
+
+The results of this prompts helped identify an issue where the feature could not be reached at 127.0.0.1, only at localhost (even though they are pretty much the same location). The last prompt updated the allowed origins to allow the feature to work and be reachable at 127.0.0.1 for convience sake (since the port listing links to 127.0.0.1).
