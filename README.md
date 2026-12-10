@@ -1,5 +1,7 @@
 # CIS 285 Final Project
+
 Name: Caleb Kramer
+
 Feature: Expense Comments
 
 Credit: The project is based on the project [Spliit](https://github.com/spliit-app/spliit) (MIT License, by Sebastien Castiel and contributors), copied from upstream commit [`f293974`](https://github.com/spliit-app/spliit/commit/f293974bb3f0da063c1ced76a4abeb48eddee1e3)
