@@ -33,6 +33,7 @@ model Participant {
   groupId         String
   expensesPaidBy  Expense[]
   expensesPaidFor ExpensePaidFor[]
+  expenseComments ExpenseComment[]
 }
 
 model Category {
@@ -61,6 +62,7 @@ model Expense {
   splitMode        SplitMode         @default(EVENLY)
   createdAt        DateTime          @default(now())
   documents        ExpenseDocument[]
+  comments         ExpenseComment[]
   notes            String?
 
   recurrenceRule         RecurrenceRule?       @default(NONE)
@@ -75,6 +77,18 @@ model ExpenseDocument {
   height    Int
   Expense   Expense? @relation(fields: [expenseId], references: [id])
   expenseId String?
+}
+
+model ExpenseComment {
+  id            String      @id
+  expense       Expense     @relation(fields: [expenseId], references: [id], onDelete: Cascade)
+  expenseId     String
+  author        Participant @relation(fields: [participantId], references: [id], onDelete: Cascade)
+  participantId String
+  text          String      @db.VarChar(280)
+  createdAt     DateTime    @default(now())
+
+  @@index([expenseId, createdAt])
 }
 
 enum SplitMode {

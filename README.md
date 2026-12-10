@@ -1,3 +1,26 @@
+# CIS 285 Final Project
+Name: Caleb Kramer
+Feature: Expense Comments
+
+Credit: The project is based on the project [Spliit](https://github.com/spliit-app/spliit) (MIT License, by Sebastien Castiel and contributors), copied from upstream commit [`f293974`](https://github.com/spliit-app/spliit/commit/f293974bb3f0da063c1ced76a4abeb48eddee1e3)
+
+How to Run:
+  - Create a codespace on main in GitHub
+  - Wait for the codespace to fully intialize 
+  - The Web server should start running by itself, if it does not:
+    - Run command 'npm install'
+    - Run command 'npm run seed:demo'
+    - Run command 'npm run dev'
+  - Open port 3000 (this port may already be open but not work, to fix close port and reopen)
+  - In a web browser navigate to http://localhost:3000/groups/final-demo
+  - A popup may appear asking you which user you want to be, make a selection (you can choose to be any of the users or remain as none of the users)
+  - Once the pages loads you may click on any of the expenses from the list of selections
+  - Scroll to the bottom of the page to leave a comment (you may make a comment as any user, but must select a user from the dropdown to actually make a comment)
+
+  Links:
+   - Pull Request: [Pull Request]()
+   - Feature Plan: [Feature Plan](docs/final/feature-plan.md)
+
 # CIS 285 Final Project Starter (Spliit)
 
 This repository is the **starter template** for the CIS 285 Software Engineering Tools final project at the University of Michigan–Dearborn. It contains [Spliit](https://github.com/spliit-app/spliit) (MIT License, by Sebastien Castiel and contributors), copied from upstream commit [`f293974`](https://github.com/spliit-app/spliit/commit/f293974bb3f0da063c1ced76a4abeb48eddee1e3) (Nov 12, 2026), plus a dev container set up for GitHub Codespaces.

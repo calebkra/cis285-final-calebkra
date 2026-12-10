@@ -231,3 +231,16 @@ export type SplittingOptions = {
   splitMode: SplitMode
   paidFor: ExpenseFormValues['paidFor'] | null
 }
+
+export const EXPENSE_COMMENT_MAX = 280
+
+export const expenseCommentSchema = z.object({
+  // Trimmed before the length checks, so a comment of only spaces is rejected.
+  text: z
+    .string()
+    .trim()
+    .min(1, 'commentRequired')
+    .max(EXPENSE_COMMENT_MAX, 'commentTooLong'),
+})
+
+export type ExpenseCommentValues = z.infer<typeof expenseCommentSchema>

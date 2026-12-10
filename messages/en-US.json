@@ -505,7 +505,21 @@
     "paidForMin1": "The expense must be paid for at least one participant.",
     "noZeroShares": "All shares must be higher than 0.",
     "amountSum": "The amounts add up to {sum}, {difference} {direction, select, over {more} other {less}} than the expense amount ({amount}).",
-    "percentageSum": "The percentages add up to {sum}%, {difference}% {direction, select, over {more} other {less}} than 100%."
+    "percentageSum": "The percentages add up to {sum}%, {difference}% {direction, select, over {more} other {less}} than 100%.",
+    "commentRequired": "Enter a comment.",
+    "commentTooLong": "A comment can have at most 280 characters."
+  },
+  "ExpenseComments": {
+    "title": "Comments ({count})",
+    "empty": "No comments yet.",
+    "loadError": "The comments could not be loaded.",
+    "postError": "The comment could not be posted. Please try again.",
+    "commentAs": "Comment as",
+    "authorPlaceholder": "Select a participant",
+    "placeholder": "Write a comment…",
+    "counter": "{count} / {max}",
+    "post": "Post",
+    "posting": "Posting…"
   },
   "Categories": {
     "search": "Search category...",
