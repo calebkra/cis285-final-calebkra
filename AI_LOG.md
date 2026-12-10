@@ -1,4 +1,6 @@
-Creating the UML Diagrams- 
+# This log contains all of the AI prompts used to complete the desired tasks
+
+# Creating the UML Diagrams- 
 
 Do not modify any of the existing files. Your job is to create documentation of the existing code base, by creating 2 PlantUML diagrams. For the first PlantUML diagram, create design/final/architecture.puml - a component diagram of the existing system, it should include:
 the browser and the Next.js pages and components (src/app/, src/components/)
@@ -11,7 +13,8 @@ the enums (SplitMode, RecurrenceRule, ActivityType)
 the relationships with multiplicities, for example one Group has many Expense
 
 
-Documenting section 1-
+# Documenting section 1-
+
 Do not modify any of the existing files. Your job is to start documenting using this template: docs/final/feature-plan.md, about 2–3 pages, using this outline:
 # Feature plan: <feature name>
 
@@ -39,7 +42,8 @@ and one sentence on what each does.
 Please fill out only section 1 of this template, for the UML diagrams read the files from the design/final folder and explain each in one paragraph. For the Request trace, you may read any files necessary and may also use the diagrams in the design/final folder.
 
 
-Creating rest of Feature Plan-
+# Creating rest of Feature Plan-
+
 Do not modify any existing files other than docs/final/feature-plan.md. Do not write any code yet. Your next task is to finish the rest of the feature plan located at docs/final/feature-plan.md. This plan uses the template # Feature plan: <feature name>
 
 ## 1. Existing system (Part A)
@@ -71,7 +75,8 @@ First, go through the code base and document the files that would be involved wi
 
 
 
-Fixing any issues with feature plan-
+# Finding and Fixing any issues with feature plan-
+
 Make no changes to any files. Read the feature plan and look for any inconsistancies or issues. Make suggestions if you find any issues but make no changes. 
 
 Below is a numbered list that is based on your numbered suggestions, for each number make the specified changes (use the suggestions you gave if i do not specifically address it). For any number I do not include, consider the suggestion rejected and do not make the change. If you are unsure, ask before changing. 
@@ -84,3 +89,44 @@ Below is a numbered list that is based on your numbered suggestions, for each nu
 #7 - Make the change
 #8 - Make the change
 #9 - Make the update that takes the browser option but clarify the API portion will still check
+
+
+# Documenting the issues and corrections of the feature plan
+
+Can you put the review of the feature plan in a document in a review folder in the docs folder
+
+# Implimenting the Expense Comment Feature
+
+You are working in a GitHub Codespace on my copy of Spliit (Next.js, TypeScript,
+tRPC, Prisma, PostgreSQL), on the current branch feature/<uniqname>-final.
+Do not create branches. Do not commit or push.
+
+Read docs/final/feature-plan.md, then inspect the files it lists.
+Implement the feature exactly as planned:
+- Follow existing patterns: tRPC procedures in src/trpc/routers, zod validation,
+  shadcn/ui components, UI text in messages/en-US.json.
+- If the feature needs new data, update prisma/schema.prisma and create the
+  migration yourself (npx prisma migrate dev --name <name>). Never edit old migrations.
+- Validate input on the server. Do not modify .devcontainer/.
+- Write at least 3 Jest unit tests (*.test.ts next to the code) for the new
+  logic, run them, and make them pass.
+- Add an idempotent script "seed:demo" in package.json that creates a demo group
+  with id "final-demo", 3 participants and a few expenses that show the feature.
+
+Then run npm test and npm run check-types, fix any problems you caused, and
+report what you changed and the test results. Do not claim a test passed unless
+you ran it.
+
+Finally, add a "Test results" table (requirement, test, pass/fail) to
+docs/final/feature-plan.md, and list the files I need to commit.
+
+
+# Finding and Fixing Issue Where /groups/final-demo not working on address 127.0.0.1:3000
+
+How do i run the new changes
+
+When I run the page, i do not see any groups
+
+when i loaded the url i dont see any data
+
+Yes, add allowedDevOrigins to next.config.mjs

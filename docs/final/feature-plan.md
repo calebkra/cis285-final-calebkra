@@ -119,7 +119,8 @@ I found these files by tracing the edit-expense page and the existing
 | `src/trpc/routers/groups/expenses/comments/list.procedure.ts` | Query that returns an expense's comments, oldest first, with each author's name. |
 | `src/trpc/routers/groups/expenses/comments/create.procedure.ts` | Mutation that checks and saves one new comment. |
 | `src/app/groups/[groupId]/expenses/expense-comments.tsx` | Client component that shows the comment list and the "add comment" box. |
-| Tests: `src/lib/schemas.test.ts` (add cases), `e2e/expense-comments.spec.ts` | Unit tests for comment validation, and an end-to-end test that adds and views a comment. |
+| `src/lib/expense-comments.test.ts` | Jest unit tests for the comment schema and the `createExpenseComment` / `listExpenseComments` functions (built instead of the `schemas.test.ts` cases and the Playwright spec first planned here). |
+| `src/scripts/seed-demo.ts` | The `npm run seed:demo` script, which creates the demo group `final-demo` with 3 participants, 3 expenses and 5 comments, and can be run again safely. |
 
 ## 3. Requirements
 
@@ -317,3 +318,42 @@ two flows:
 - **Posting a comment:** `comments.create` passes zod validation, the server
   checks group membership, Prisma runs the `INSERT`, and the client invalidates
   the list and fetches it again.
+
+## 5. Test results
+
+Run on 2026-12-10 against the local PostgreSQL database and the dev server on
+port 3000. `npm test`: 44 suites, 528 tests, all passed. `npm run check-types`
+and `npm run check-formatting`: no errors. The new Jest file
+`src/lib/expense-comments.test.ts` has 9 tests, run in both timezone projects
+(18 runs), all passed.
+
+| Requirement | Test | Result |
+| --- | --- | --- |
+| FR-01 View comments | Jest: `listExpenseComments` asks for the comments of one expense in the group, oldest first, with the author name | Pass |
+| FR-01 View comments | Manual: `groups.expenses.comments.list` over HTTP returned the seeded comments in order with `author.name` | Pass |
+| FR-01 View comments | Comment list on the edit page in a browser | Not run (no browser test; the edit page returned HTTP 200) |
+| FR-02 Add a comment | Jest: `createExpenseComment` saves the comment when the expense and author are in the group | Pass |
+| FR-02 Add a comment | Manual: `comments.create` over HTTP saved a comment, spaces were trimmed, and it appeared in `list` | Pass |
+| FR-02 Add a comment | Post button, cleared textarea and refreshed list in a browser | Not run |
+| FR-03 Choose the author | Jest: author who is not a participant of the group is refused and nothing is saved | Pass |
+| FR-03 Choose the author | Manual: `comments.create` with an unknown `participantId` returned `BAD_REQUEST` | Pass |
+| FR-03 Choose the author | "Comment as" dropdown and disabled Post button in a browser | Not run |
+| FR-04 Validate comments | Jest: schema accepts a normal comment and trims it; rejects empty or spaces-only (`commentRequired`); accepts 280 and rejects 281 characters (`commentTooLong`); trimmed spaces are not counted; non-strings are rejected | Pass |
+| FR-04 Validate comments | Manual: spaces-only and 281-character input sent to `comments.create` over HTTP returned `BAD_REQUEST` and saved nothing | Pass |
+| FR-04 Validate comments | Disabled Post button and error message when 281 characters are pasted, in a browser | Not run |
+| Server checks | Jest: expense from another group is refused and nothing is saved. Manual: unknown group returned `NOT_FOUND` | Pass |
+| FR-05 Deleted with expense or author | Manual (script against the database): deleting an expense with 2 comments removed both; removing the participant Carol removed her comment | Pass |
+| NFR-01 Existing features keep working | `npm test` (all 528 existing and new tests), `npm run check-types`, `npm run check-formatting` | Pass |
+| NFR-01 Existing features keep working | Playwright e2e suite (`npm run e2e:test`) | Not run (needs Docker, which is not available here) |
+| Demo data | `npm run seed:demo` run twice: same result both times (1 group, 3 participants, 3 expenses, 5 comments) | Pass |
+
+
+The tests that could not be run by the AI were run by the developer who implimented the feature, these tests were run by hand in the browser. The results are as follows:
+
+Requirement | Test | Result |
+| --- | --- | --- |
+| FR-01 View comments | Comment list on the edit page in a browser | Pass |
+| FR-02 Add a comment | Post button, cleared textarea and refreshed list in a browser | Pass |
+| FR-03 Choose the author | "Comment as" dropdown and disabled Post button in a browser | Pass |
+| FR-04 Validate comments | Disabled Post button and error message when 281 characters are pasted, in a browser | Pass |
+| NFR-01 Existing features keep working | Playwright e2e suite (`npm run e2e:test`) | Not run (needs Docker, which is not available here) |

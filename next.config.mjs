@@ -32,6 +32,10 @@ const nextConfig = {
     remotePatterns
   },
   reactCompiler: true,
+  // Dev only: hosts allowed to load `next dev` resources (scripts, HMR). Without
+  // these, a page opened through 127.0.0.1 or a Codespaces forwarded port loads
+  // its HTML but not its JavaScript, so client-rendered pages stay blank.
+  allowedDevOrigins: ['127.0.0.1', '*.app.github.dev'],
   // Required to run in a codespace (see https://github.com/vercel/next.js/issues/58019)
   experimental: {
     serverActions: {

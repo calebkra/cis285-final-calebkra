@@ -499,6 +499,56 @@ export async function getExpense(groupId: string, expenseId: string) {
   })
 }
 
+export class ExpenseCommentError extends Error {
+  constructor(
+    public readonly code: 'EXPENSE_NOT_FOUND' | 'PARTICIPANT_NOT_FOUND',
+    message: string,
+  ) {
+    super(message)
+    this.name = 'ExpenseCommentError'
+  }
+}
+
+/** Comments on an expense, oldest first. Empty if the expense is not in the group. */
+export async function listExpenseComments(groupId: string, expenseId: string) {
+  return prisma.expenseComment.findMany({
+    where: { expenseId, expense: { groupId } },
+    orderBy: [{ createdAt: 'asc' }],
+    include: { author: { select: { id: true, name: true } } },
+  })
+}
+
+export async function createExpenseComment(
+  groupId: string,
+  expenseId: string,
+  participantId: string,
+  text: string,
+) {
+  const expense = await prisma.expense.findFirst({
+    where: { id: expenseId, groupId },
+    select: { id: true },
+  })
+  if (!expense)
+    throw new ExpenseCommentError(
+      'EXPENSE_NOT_FOUND',
+      `Invalid expense ID: ${expenseId}`,
+    )
+
+  const participant = await prisma.participant.findFirst({
+    where: { id: participantId, groupId },
+    select: { id: true },
+  })
+  if (!participant)
+    throw new ExpenseCommentError(
+      'PARTICIPANT_NOT_FOUND',
+      `Invalid participant ID: ${participantId}`,
+    )
+
+  return prisma.expenseComment.create({
+    data: { id: randomId(), expenseId, participantId, text },
+  })
+}
+
 export async function getActivities(
   groupId: string,
   options?: { offset?: number; length?: number },
