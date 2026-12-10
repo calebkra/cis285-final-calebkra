@@ -11,14 +11,14 @@ How to Run:
     - Run command 'npm install'
     - Run command 'npm run seed:demo'
     - Run command 'npm run dev'
-  - Open port 3000 (this port may already be open but not work, to fix close port and reopen)
-  - In a web browser navigate to http://localhost:3000/groups/final-demo
+  - Open port 3000 (this port may already be open but not work, to fix close port and reopen port 3000)
+  - In a web browser navigate to http://localhost:3000/groups/final-demo (if loading codespace from vscode on desktop) or click the fowarded address for port 3000 in the port menu and navigate to /groups/final-demo by entering /groups/final-demo after the base URL in the browser.
   - A popup may appear asking you which user you want to be, make a selection (you can choose to be any of the users or remain as none of the users)
   - Once the pages loads you may click on any of the expenses from the list of selections
   - Scroll to the bottom of the page to leave a comment (you may make a comment as any user, but must select a user from the dropdown to actually make a comment)
 
   Links:
-   - Pull Request: [Pull Request]()
+   - Pull Request: [Pull Request](https://github.com/calebkra/cis285-final-calebkra/pull/1)
    - Feature Plan: [Feature Plan](docs/final/feature-plan.md)
 
 # CIS 285 Final Project Starter (Spliit)
